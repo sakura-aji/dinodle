@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dinodle 🦕</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fdf6ec;
+    --surface: #fff8f0;
+    --card: #ffffff;
+    --border: #e8d9c4;
+    --text: #2c1a0e;
+    --text-muted: #8a6a52;
+    --green: #5a8a5a;
+    --green-bg: #d4edda;
+    --yellow: #c9922a;
+    --yellow-bg: #fef3cd;
+    --grey: #9e9e9e;
+    --grey-bg: #f0ece6;
+    --accent: #c9503b;
+    --accent2: #5a8a5a;
+    --shadow: 0 2px 12px rgba(44,26,14,0.08);
+    --shadow-lg: 0 8px 32px rgba(44,26,14,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    background-image: 
+      radial-gradient(ellipse at 20% 0%, rgba(201,80,59,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(90,138,90,0.06) 0%, transparent 50%);
+  }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 2px solid var(--border);
+    padding: 0 20px;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: var(--shadow);
+  }
+  .header-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--text);
+    letter-spacing: -1px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo span { color: var(--accent); }
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+  .btn-icon {
+    background: none; border: 1.5px solid var(--border);
+    border-radius: 8px; padding: 8px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem; font-weight: 600;
+    color: var(--text-muted); cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-icon:hover { background: var(--border); color: var(--text); }
+  .btn-icon.active { background: var(--text); color: white; border-color: var(--text); }
+  .streak-badge {
+    background: linear-gradient(135deg, #c9503b, #e07850);
+    color: white; border-radius: 20px;
+    padding: 6px 14px; font-weight: 700; font-size: 0.85rem;
+    display: flex; align-items: center; gap: 5px;
+  }
+
+  /* MAIN LAYOUT */
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 24px;
+  }
+  @media (max-width: 720px) {
+    main { grid-template-columns: 1fr; }
+    .sidebar { order: -1; }
+  }
+
+  /* GAME SECTION */
+  .game-section {}
+
+  /* MODE TABS */
+  .mode-tabs {
+    display: flex; gap: 0;
+    background: var(--border);
+    border-radius: 10px;
+    padding: 4px; margin-bottom: 20px;
+    width: fit-content;
+  }
+  .mode-tab {
+    padding: 8px 20px; border: none;
+    background: none; border-radius: 7px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem; font-weight: 600;
+    color: var(--text-muted); cursor: pointer;
+    transition: all 0.2s;
+  }
+  .mode-tab.active {
+    background: white; color: var(--text);
+    box-shadow: var(--shadow);
+  }
+
+  /* GUESS HISTORY */
+  .guess-history {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  /* ATTRIBUTE COLUMNS HEADER */
+  .attr-header {
+    display: grid;
+    grid-template-columns: 130px repeat(6, 1fr);
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+  .attr-label {
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    text-align: center;
+    padding: 0 2px;
+    line-height: 1.3;
+  }
+  .attr-label:first-child { text-align: left; }
+
+  /* GUESS ROW */
+  .guess-row {
+    display: grid;
+    grid-template-columns: 130px repeat(6, 1fr);
+    gap: 4px;
+    opacity: 0;
+    transform: translateY(10px);
+    animation: rowAppear 0.4s ease forwards;
+  }
+  @keyframes rowAppear {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .dino-name-cell {
+    background: var(--text);
+    color: white;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.78rem;
+    padding: 8px 10px;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  .attr-cell {
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.2;
+    min-height: 60px;
+    position: relative;
+    overflow: hidden;
+    transform-style: preserve-3d;
+    animation: flipIn 0.5s ease forwards;
+    opacity: 0;
+  }
+  .attr-cell:nth-child(2) { animation-delay: 0.05s; }
+  .attr-cell:nth-child(3) { animation-delay: 0.1s; }
+  .attr-cell:nth-child(4) { animation-delay: 0.15s; }
+  .attr-cell:nth-child(5) { animation-delay: 0.2s; }
+  .attr-cell:nth-child(6) { animation-delay: 0.25s; }
+  .attr-cell:nth-child(7) { animation-delay: 0.3s; }
+
+  @keyframes flipIn {
+    0% { opacity: 0; transform: rotateX(-90deg) scale(0.8); }
+    60% { transform: rotateX(10deg) scale(1.02); }
+    100% { opacity: 1; transform: rotateX(0) scale(1); }
+  }
+
+  .attr-cell .cell-icon { font-size: 1.1rem; margin-bottom: 2px; }
+  .attr-cell .cell-val { font-size: 0.65rem; }
+
+  .cell-green { background: var(--green-bg); color: var(--green); border: 1.5px solid #a8d5a8; }
+  .cell-yellow { background: var(--yellow-bg); color: var(--yellow); border: 1.5px solid #f5d08a; }
+  .cell-grey { background: var(--grey-bg); color: var(--grey); border: 1.5px solid #ddd5cc; }
+
+  /* EMPTY ROWS */
+  .empty-row {
+    display: grid;
+    grid-template-columns: 130px repeat(6, 1fr);
+    gap: 4px;
+  }
+  .empty-cell {
+    border-radius: 8px;
+    min-height: 60px;
+    background: var(--surface);
+    border: 1.5px dashed var(--border);
+  }
+
+  /* INPUT AREA */
+  .input-area { margin-bottom: 24px; position: relative; }
+  .input-label {
+    font-size: 0.8rem; font-weight: 700;
+    color: var(--text-muted); margin-bottom: 8px;
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .input-row { display: flex; gap: 8px; }
+  #dinoInput {
+    flex: 1;
+    padding: 14px 16px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem; font-weight: 600;
+    background: white; color: var(--text);
+    transition: border 0.2s;
+    outline: none;
+  }
+  #dinoInput:focus { border-color: var(--accent); }
+  .guess-btn {
+    padding: 14px 24px;
+    background: var(--text);
+    color: white; border: none; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .guess-btn:hover { background: var(--accent); transform: translateY(-1px); }
+  .guess-btn:disabled { background: var(--border); color: var(--text-muted); cursor: not-allowed; transform: none; }
+
+  /* AUTOCOMPLETE */
+  .autocomplete-list {
+    position: absolute; top: 100%; left: 0; right: 60px;
+    background: white; border: 2px solid var(--border);
+    border-radius: 10px; box-shadow: var(--shadow-lg);
+    max-height: 200px; overflow-y: auto;
+    z-index: 50; margin-top: 4px;
+  }
+  .autocomplete-item {
+    padding: 10px 16px; cursor: pointer;
+    font-weight: 500; font-size: 0.9rem;
+    transition: background 0.15s;
+    border-bottom: 1px solid var(--border);
+  }
+  .autocomplete-item:last-child { border-bottom: none; }
+  .autocomplete-item:hover, .autocomplete-item.focused { background: var(--grey-bg); }
+  .autocomplete-item .dino-hint { font-size: 0.72rem; color: var(--text-muted); }
+
+  /* STATUS MESSAGE */
+  .status-msg {
+    text-align: center; padding: 12px 20px;
+    border-radius: 10px; font-weight: 600; font-size: 0.9rem;
+    margin-bottom: 16px; display: none;
+  }
+  .status-msg.show { display: block; }
+  .status-msg.error { background: #fde8e8; color: #c0392b; border: 1px solid #f5b7b1; }
+  .status-msg.info { background: var(--yellow-bg); color: var(--yellow); border: 1px solid #f5d08a; }
+
+  /* SIDEBAR */
+  .sidebar {}
+
+  /* LEGEND */
+  .legend-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem; font-weight: 700;
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .legend-items { display: flex; flex-direction: column; gap: 8px; }
+  .legend-item { display: flex; align-items: center; gap: 10px; font-size: 0.82rem; }
+  .legend-dot {
+    width: 28px; height: 28px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; flex-shrink: 0;
+  }
+
+  /* PROGRESS */
+  .progress-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .progress-bar-wrap { margin-bottom: 12px; }
+  .progress-label { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .progress-bar {
+    height: 8px; background: var(--border); border-radius: 99px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, var(--green), #7bc47b);
+    transition: width 0.5s ease;
+  }
+  .attempts-left {
+    font-size: 0.82rem; color: var(--text-muted);
+    text-align: center; font-weight: 600;
+  }
+
+  /* WIN/LOSS MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(44,26,14,0.6);
+    z-index: 200; display: flex;
+    align-items: center; justify-content: center;
+    padding: 20px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .modal-overlay.show { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 32px;
+    max-width: 480px; width: 100%;
+    box-shadow: 0 20px 60px rgba(44,26,14,0.25);
+    transform: translateY(20px);
+    transition: transform 0.3s;
+    max-height: 90vh; overflow-y: auto;
+  }
+  .modal-overlay.show .modal { transform: translateY(0); }
+  .modal-emoji { font-size: 3.5rem; text-align: center; margin-bottom: 12px; }
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem; font-weight: 900;
+    text-align: center; margin-bottom: 8px;
+  }
+  .modal-subtitle { text-align: center; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px; }
+  .modal-dino-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem; color: var(--accent); font-weight: 700;
+    text-align: center; margin-bottom: 6px;
+  }
+  .fun-fact {
+    background: var(--grey-bg);
+    border-radius: 12px; padding: 14px 16px;
+    font-size: 0.85rem; line-height: 1.6;
+    color: var(--text); margin-bottom: 20px;
+    border-left: 3px solid var(--accent);
+  }
+  .share-grid {
+    background: var(--surface); border-radius: 10px;
+    padding: 12px 16px; font-family: monospace;
+    font-size: 1rem; line-height: 1.4;
+    text-align: center; margin-bottom: 16px;
+    white-space: pre; overflow-x: auto;
+  }
+  .modal-btns { display: flex; gap: 10px; }
+  .modal-btn {
+    flex: 1; padding: 13px 20px;
+    border: none; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .modal-btn.primary { background: var(--text); color: white; }
+  .modal-btn.primary:hover { background: var(--accent); }
+  .modal-btn.secondary { background: var(--border); color: var(--text); }
+  .modal-btn.secondary:hover { background: #ddd0c0; }
+
+  /* HINT REVEAL */
+  .hint-reveal {
+    background: linear-gradient(135deg, #fff3e0, #fbe9d0);
+    border: 2px solid #f5c070;
+    border-radius: 12px; padding: 14px 16px;
+    margin-bottom: 16px;
+    font-size: 0.85rem; font-weight: 600;
+    display: none; align-items: center; gap: 10px;
+    animation: pulse 2s infinite;
+  }
+  .hint-reveal.show { display: flex; }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(201,146,42,0.3); }
+    50% { box-shadow: 0 0 0 6px rgba(201,146,42,0); }
+  }
+
+  /* SILHOUETTE */
+  .silhouette-area {
+    background: var(--grey-bg);
+    border-radius: 12px; padding: 20px;
+    text-align: center; margin-bottom: 16px;
+    display: none;
+  }
+  .silhouette-area.show { display: block; }
+  .silhouette-svg { filter: brightness(0); opacity: 0.15; font-size: 5rem; }
+
+  /* STATS */
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 10px; margin-bottom: 16px;
+  }
+  .stat-box {
+    background: var(--grey-bg); border-radius: 10px;
+    padding: 12px; text-align: center;
+  }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem; font-weight: 900; color: var(--text);
+  }
+  .stat-lbl { font-size: 0.68rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 30px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--text); color: white;
+    padding: 12px 24px; border-radius: 30px;
+    font-weight: 700; font-size: 0.9rem;
+    z-index: 300; transition: transform 0.3s;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* CORRECT CELEBRATION */
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    25% { transform: translateY(-6px); }
+    75% { transform: translateY(3px); }
+  }
+  .bounce { animation: bounce 0.5s ease; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">🦕 <span>Dinodle</div>
+    <div class="header-actions">
+      <div class="streak-badge" id="streakBadge">🔥 <span id="streakNum">0</span></div>
+      <button class="btn-icon" id="statsBtn">📊 Stats</button>
+      <button class="btn-icon" id="howBtn">❓ How to Play</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="game-section">
+    <div class="mode-tabs">
+      <button class="mode-tab active" id="dailyTab" onclick="setMode('daily')">🗓️ Daily</button>
+      <button class="mode-tab" id="freeTab" onclick="setMode('free')">🎲 Free Play</button>
+    </div>
+
+    <div id="statusMsg" class="status-msg"></div>
+
+    <!-- Attribute Headers -->
+    <div class="attr-header">
+      <div class="attr-label">Dinosaur</div>
+      <div class="attr-label">🥩 </div>
+      <div class="attr-label">🦵 </div>
+      <div class="attr-label">🌍 </div>
+      <div class="attr-label">📏 </div>
+      <div class="attr-label">⏳ </div>
+      <div class="attr-label">📍 </div>
+    </div>
+
+    <!-- Guess History -->
+    <div class="guess-history" id="guessHistory"></div>
+
+    <!-- Empty slots -->
+    <div id="emptySlots"></div>
+
+    <!-- Hint Reveals -->
+    <div class="hint-reveal" id="roarHint">
+      🔊 <span>Sound hint: This dinosaur made a <strong id="roarDesc"></strong> sound!</span>
+    </div>
+    <div class="hint-reveal" id="silhouetteHint" style="display:none; background: linear-gradient(135deg, #f0e6f6, #ead5f5); border-color: #c07ae8;">
+      👁️ <span id="silhouetteDesc">Silhouette hint revealed!</span>
+    </div>
+
+    <!-- Input -->
+    <div class="input-area" id="inputArea">
+      <div class="input-label">Guess a Dinosaur</div>
+      <div class="input-row">
+        <div style="position:relative; flex:1;">
+          <input type="text" id="dinoInput" placeholder="e.g. Velociraptor…" autocomplete="off">
+          <div class="autocomplete-list" id="autocompleteList" style="display:none;"></div>
+        </div>
+        <button class="guess-btn" id="guessBtn" onclick="submitGuess()">Guess 🦖</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <!-- Progress -->
+    <div class="progress-card">
+      <div class="card-title">⚡ Progress</div>
+      <div class="progress-bar-wrap">
+        <div class="progress-label">
+          <span>Guesses used</span>
+          <span id="guessCount">0 / 7</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+      </div>
+      <div class="attempts-left" id="attemptsLeft">7 attempts remaining</div>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend-card">
+      <div class="card-title">🎨 Colour Guide</div>
+      <div class="legend-items">
+        <div class="legend-item">
+          <div class="legend-dot cell-green">✅</div>
+          <div><strong>Green</strong> — Exact match</div>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot cell-yellow">🟡</div>
+          <div><strong>Yellow</strong> — Close / related</div>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot cell-grey">❌</div>
+          <div><strong>Grey</strong> — Not a match</div>
+        </div>
+      </div>
+      <div style="margin-top: 12px; font-size: 0.78rem; color: var(--text-muted); line-height: 1.5;">
+        <strong>Close examples:</strong><br>
+        Size ±1 tier • Adjacent periods (e.g. Jurassic↔Cretaceous) • Similar habitat
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="legend-card" id="statsCard">
+      <div class="card-title">📊 Statistics</div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-num" id="statPlayed">0</div>
+          <div class="stat-lbl">Played</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statWon">0</div>
+          <div class="stat-lbl">Won</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statStreak">0</div>
+          <div class="stat-lbl">Streak</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Result Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-emoji" id="modalEmoji"></div>
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-subtitle" id="modalSubtitle"></div>
+    <div class="modal-dino-name" id="modalDinoName"></div>
+    <div class="fun-fact" id="funFact"></div>
+    <div class="share-grid" id="shareGrid"></div>
+    <div class="modal-btns">
+      <button class="modal-btn secondary" onclick="copyShare()">📋 Copy Result</button>
+      <button class="modal-btn primary" id="playAgainBtn">🦕 Play Again</button>
+    </div>
+  </div>
+</div>
+
+<!-- How to Play Modal -->
+<div class="modal-overlay" id="howModal">
+  <div class="modal">
+    <div class="modal-title">How to Play 🦕</div>
+    <div style="font-size: 0.88rem; line-height: 1.7; color: var(--text); margin-bottom: 20px;">
+      <p style="margin-bottom: 12px;">Guess the hidden dinosaur in <strong>7 attempts</strong>. Each guess reveals colour-coded hints for 6 attributes:</p>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-bottom: 14px;">
+        <div><strong>🥩 Diet</strong> — Carnivore / Herbivore / Omnivore</div>
+        <div><strong>🦵 Movement</strong> — Bipedal / Quadrupedal / Flying / Aquatic</div>
+        <div><strong>🌍 Habitat</strong> — Land / Sea / Air</div>
+        <div><strong>📏 Size</strong> — Small / Medium / Large</div>
+        <div><strong>⏳ Period</strong> — Triassic / Jurassic / Cretaceous</div>
+        <div><strong>📍 Region</strong> — North America / Asia / Africa / Europe…</div>
+      </div>
+      <p style="margin-bottom: 8px;"><span style="background:var(--green-bg); color:var(--green); padding:2px 8px; border-radius:5px; font-weight:700;">Green</span> = exact match</p>
+      <p style="margin-bottom: 8px;"><span style="background:var(--yellow-bg); color:var(--yellow); padding:2px 8px; border-radius:5px; font-weight:700;">Yellow</span> = close (adjacent period, ±1 size tier)</p>
+      <p><span style="background:var(--grey-bg); color:var(--grey); padding:2px 8px; border-radius:5px; font-weight:700;">Grey</span> = no match</p>
+      <p style="margin-top: 14px;">After 5 wrong guesses, a sound hint unlocks. Daily mode resets every midnight.</p>
+    </div>
+    <button class="modal-btn primary" onclick="document.getElementById('howModal').classList.remove('show')">Let's Go! 🦖</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// DINOSAUR DATABASE
+// ============================================================
+const DINOS = [
+  { name:"Tyrannosaurus Rex", diet:"Carnivore", movement:"Bipedal", habitat:"Land", size:"Large", period:"Cretaceous", region:"North America", fact:"T. rex had the strongest bite force of any land animal—enough to crush bone.", roar:"thunderous, bone-rattling" },
+  { name:"Velociraptor", diet:"Carnivore", movement:"Bipedal", habitat:"Land", size:"Small", period:"Cretaceous", region:"Asia", fact:"Velociraptors were feathered and about the size of a turkey—much smaller than in the movies!", roar:"high-pitched shriek" },
+  { name:"Triceratops", diet:"Herbivore", movement:"Quadrupedal", habitat:"Land", size:"Large", period:"Cretaceous", region:"North America", fact:"Triceratops' frill may have been used for display and thermoregulation, not just defence.", roar:"deep, resonant bellow" },
+  { name:"Brachiosaurus", diet:"Herbivore", movement:"Quadrupedal", habitat:"Land", size:"Large", period:"Jurassic", region:"North America", fact:"Brachiosaurus could reach leaves 9 metres off the ground, equivalent to a 3-storey building.", roar:"low, foghorn-like moan" },
+  { name:"Stegosaurus", diet:"Herbivore", movement:"Quadrupedal", habitat:"Land", size:"Large", period:"Jurassic", region:"North America", fact:"Stegosaurus had a brain the size of a walnut despite weighing over 5 tonnes.", roar:"slow, grunting rumble" },
+  { name:"Diplodocus", diet:"Herbivore", movement:"Quadrupedal", habitat:"Land", size:"Large", period:"Jurassic", region:"North America", fact:"Diplodocus could crack its tail like a whip, possibly to communicate or deter predators.", roar:"low humming vibration" },
+  { name:"Ankylosaurus", diet:"Herbivore", movement:"Quadrupedal", habitat:"Land", size:"Large", period:"Cretaceous", region:"North America", fact:"Ankylosaurus' tail club could shatter the bones of a T. rex with a single swing.", roar:"guttural, snorting growl" },
+  { name:"Spinosaurus", diet:"Carnivore", movement:"Bipedal", habitat:"Land", size:"Large", period:"Cretaceous", region:"Africa", fact:"Spinosaurus is the largest known carnivorous dinosaur and was an excellent swimmer.", roar:"deep, echoing roar" },
+  { name:"Allosaurus", diet:"Carnivore", movement:"Bipedal", habitat:"Land", size:"Large", period:"Jurassic", region:"North America", fact:"Allosaurus was the apex predator of the Jurassic period and hunted in packs.", roar:"sharp, slashing screech" },
+  { name:"Pterodactylus", diet:"Carnivore", movement:"Flying", habitat:"Air", size:"Small", period:"Jurassic", region:"Europe", fact:"Pterodactylus had a wingspan of up to 1 metre and likely snatched fish from the water.", roar:"piercing, bat-like shriek" },
+  { name:"Mosasaurus", diet:"Carnivore", movement:"Aquatic", habitat:"Sea", size:"Large", period:"Cretaceous", region:"North America", fact:"Mosasaurus could reach 17 metres in length and was the top predator of Late Cretaceous seas.", roar:"deep underwater boom" },
+  { name:"Parasaurolophus", diet:"Herbivore", movement:"Bipedal", habitat:"Land", size:"Large", period:"Cretaceous", region:"North America", fact:"Parasaurolophus used its hollow crest as a resonating chamber to produce low, trumpet-like calls.", roar:"haunting, trumpet-like blast" },
+  { name:"Iguanodon", diet:"Herbivore", movement:"Bipedal", habitat:"Land", size:"Large", period:"Cretaceous", region:"Europe", fact:"Iguanodon was one of the first dinosaurs ever described scientifically, in 1825.", roar:"deep, resonant bellow" },
+  { name:"Pachycephalosaurus", diet:"Herbivore", movement:"Bipedal", habitat:"Land", size:"Medium", period:"Cretaceous", region:"North America", fact:"Pachycephalosaurus had a dome-shaped skull up to 25 cm thick, used in head-butting contests.", roar:"hollow, thudding grunt" },
+  { name:"Therizinosaurus", diet:"Herbivore", movement:"Bipedal", habitat:"Land", size:"Large", period:"Cretaceous", region:"Asia", fact:"Therizinosaurus had claws nearly a metre long—the largest of any known animal.", roar:"slow, wheezing hiss" },
+  { name:"Oviraptor", diet:"Omnivore", movement:"Bipedal", habitat:"Land", size:"Small", period:"Cretaceous", region:"Asia", fact:"Oviraptor was originally thought to steal eggs, but the eggs it guarded were its own.", roar:"clucking, bird-like chirp" },
+  { name:"Dilophosaurus", diet:"Carnivore", movement:"Bipedal", habitat:"Land", size:"Medium", period:"Jurassic", region:"North America", fact:"Dilophosaurus had two bony crests on its skull, likely used for display.", roar:"hissing, wet gurgle" },
+  { name:"Carnotaurus", diet:"Carnivore", movement:"Bipedal", habitat:"Land", size:"Large", period:"Cretaceous", region:"South America", fact:"Carnotaurus had horns above its eyes and could run at up to 56 km/h.", roar:"snorting, bull-like bellow" },
+  { name:"Baryonyx", diet:"Carnivore", movement:"Bipedal", habitat:"Land", size:"Large", period:"Cretaceous", region:"Europe", fact:"Baryonyx had elongated jaws and hooked claws adapted for catching fish.", roar:"wet, crocodile-like hiss" },
+  { name:"Gallimimus", diet:"Omnivore", movement:"Bipedal", habitat:"Land", size:"Medium", period:"Cretaceous", region:"Asia", fact:"Gallimimus was one of the fastest dinosaurs, capable of running at 70 km/h.", roar:"rapid, ostrich-like bark" },
+  { name:"Compsognathus", diet:"Carnivore", movement:"Bipedal", habitat:"Land", size:"Small", period:"Jurassic", region:"Europe", fact:"Compsognathus was one of the smallest dinosaurs, roughly the size of a chicken.", roar:"thin, insect-like chittering" },
+  { name:"Deinonychus", diet:"Carnivore", movement:"Bipedal", habitat:"Land", size:"Small", period:"Cretaceous", region:"North America", fact:"Deinonychus inspired the raptors in Jurassic Park—it's fast, clever, and sickle-clawed.", roar:"rapid-fire clicking scream" },
+  { name:"Protoceratops", diet:"Herbivore", movement:"Quadrupedal", habitat:"Land", size:"Small", period:"Cretaceous", region:"Asia", fact:"Protoceratops fossils were found locked in battle with Velociraptor in the Gobi Desert.", roar:"nasal, sheep-like bleat" },
+  { name:"Maiasaura", diet:"Herbivore", movement:"Bipedal", habitat:"Land", size:"Large", period:"Cretaceous", region:"North America", fact:"Maiasaura ('good mother lizard') was one of the first dinosaurs found caring for its young.", roar:"soft, low-frequency coo" },
+  { name:"Edmontosaurus", diet:"Herbivore", movement:"Bipedal", habitat:"Land", size:"Large", period:"Cretaceous", region:"North America", fact:"Edmontosaurus had hundreds of tightly packed teeth forming a dental battery for grinding plants.", roar:"mooing, bovine rumble" },
+  { name:"Ceratosaurus", diet:"Carnivore", movement:"Bipedal", habitat:"Land", size:"Large", period:"Jurassic", region:"North America", fact:"Ceratosaurus had a distinctive horn on its nose and bony ridges above its eyes.", roar:"raspy, hissing bark" },
+  { name:"Herrerasaurus", diet:"Carnivore", movement:"Bipedal", habitat:"Land", size:"Medium", period:"Triassic", region:"South America", fact:"Herrerasaurus is one of the earliest known dinosaurs, dating back 231 million years.", roar:"primitive, guttural hiss" },
+  { name:"Coelophysis", diet:"Carnivore", movement:"Bipedal", habitat:"Land", size:"Small", period:"Triassic", region:"North America", fact:"Coelophysis lived in large packs and is one of the best-known Triassic dinosaurs.", roar:"light, twittering screech" },
+  { name:"Plateosaurus", diet:"Herbivore", movement:"Bipedal", habitat:"Land", size:"Medium", period:"Triassic", region:"Europe", fact:"Plateosaurus is one of the largest Triassic dinosaurs and could walk on two or four legs.", roar:"low nasal honk" },
+  { name:"Mamenchisaurus", diet:"Herbivore", movement:"Quadrupedal", habitat:"Land", size:"Large", period:"Jurassic", region:"Asia", fact:"Mamenchisaurus had one of the longest necks of any animal—about 15 metres!", roar:"ultra-low subsonic rumble" },
+  { name:"Carcharodontosaurus", diet:"Carnivore", movement:"Bipedal", habitat:"Land", size:"Large", period:"Cretaceous", region:"Africa", fact:"Carcharodontosaurus had serrated teeth like a great white shark and rivalled T. rex in size.", roar:"earth-shaking roar" },
+  { name:"Giganotosaurus", diet:"Carnivore", movement:"Bipedal", habitat:"Land", size:"Large", period:"Cretaceous", region:"South America", fact:"Giganotosaurus was slightly larger than T. rex and lived 30 million years earlier.", roar:"thundering, low-frequency blast" },
+  { name:"Kentrosaurus", diet:"Herbivore", movement:"Quadrupedal", habitat:"Land", size:"Medium", period:"Jurassic", region:"Africa", fact:"Kentrosaurus had alternating plates and sharp spikes running down its back and tail.", roar:"rumbling, low grunt" },
+  { name:"Ouranosaurus", diet:"Herbivore", movement:"Bipedal", habitat:"Land", size:"Large", period:"Cretaceous", region:"Africa", fact:"Ouranosaurus had a tall sail on its back, possibly for temperature regulation.", roar:"resonant, hollow bellow" },
+  { name:"Abelisaurus", diet:"Carnivore", movement:"Bipedal", habitat:"Land", size:"Large", period:"Cretaceous", region:"South America", fact:"Abelisaurus is known only from a partial skull, but it's thought to be a large apex predator.", roar:"deep, staccato bark" },
+  { name:"Pteranodon", diet:"Carnivore", movement:"Flying", habitat:"Air", size:"Medium", period:"Cretaceous", region:"North America", fact:"Pteranodon had a wingspan of up to 7 metres and soared over inland seas.", roar:"screeching, wind-cutting cry" },
+  { name:"Quetzalcoatlus", diet:"Carnivore", movement:"Flying", habitat:"Air", size:"Large", period:"Cretaceous", region:"North America", fact:"Quetzalcoatlus was as tall as a giraffe on the ground and had a 10-metre wingspan.", roar:"thunderclap wing-beat boom" },
+  { name:"Ichthyosaurus", diet:"Carnivore", movement:"Aquatic", habitat:"Sea", size:"Small", period:"Jurassic", region:"Europe", fact:"Ichthyosaurus looked like a dolphin and gave birth to live young in the ocean.", roar:"clicking, dolphin-like chatter" },
+  { name:"Plesiosaurus", diet:"Carnivore", movement:"Aquatic", habitat:"Sea", size:"Medium", period:"Jurassic", region:"Europe", fact:"Plesiosaurus had four broad flippers and a long snake-like neck for catching fish.", roar:"bubbling, underwater moan" },
+  { name:"Elasmosaurus", diet:"Carnivore", movement:"Aquatic", habitat:"Sea", size:"Large", period:"Cretaceous", region:"North America", fact:"Elasmosaurus had a neck so long that Edward Cope initially placed the skull on the wrong end.", roar:"haunting, sea-wind wail" },
+  { name:"Nothosaurus", diet:"Carnivore", movement:"Aquatic", habitat:"Sea", size:"Small", period:"Triassic", region:"Europe", fact:"Nothosaurus was a transition predator that hunted between land and sea.", roar:"hissing splash" },
+  { name:"Stygimoloch", diet:"Herbivore", movement:"Bipedal", habitat:"Land", size:"Small", period:"Cretaceous", region:"North America", fact:"Stygimoloch had dramatic spikes around its bony dome, giving it a devilish appearance.", roar:"hollow, resonant knock" },
+  { name:"Sarcosuchus", diet:"Carnivore", movement:"Quadrupedal", habitat:"Land", size:"Large", period:"Cretaceous", region:"Africa", fact:"Sarcosuchus was a giant crocodile ancestor stretching up to 12 metres long.", roar:"bone-deep, reptilian hiss" },
+  { name:"Yangchuanosaurus", diet:"Carnivore", movement:"Bipedal", habitat:"Land", size:"Large", period:"Jurassic", region:"Asia", fact:"Yangchuanosaurus was the top predator in Jurassic China, similar to Allosaurus.", roar:"deep, reverberating roar" },
+  { name:"Shunosaurus", diet:"Herbivore", movement:"Quadrupedal", habitat:"Land", size:"Large", period:"Jurassic", region:"Asia", fact:"Shunosaurus had a unique bony club at the tip of its tail for defence.", roar:"low foghorn hum" },
+  { name:"Argentinosaurus", diet:"Herbivore", movement:"Quadrupedal", habitat:"Land", size:"Large", period:"Cretaceous", region:"South America", fact:"Argentinosaurus may have been the heaviest dinosaur ever at up to 100 tonnes.", roar:"ground-shaking infrasound boom" },
+  { name:"Microceratus", diet:"Herbivore", movement:"Bipedal", habitat:"Land", size:"Small", period:"Cretaceous", region:"Asia", fact:"Microceratus was one of the smallest ceratopsians, about 60 cm long.", roar:"gentle, bird-like peep" },
+  { name:"Scelidosaurus", diet:"Herbivore", movement:"Quadrupedal", habitat:"Land", size:"Medium", period:"Jurassic", region:"Europe", fact:"Scelidosaurus is one of the earliest armoured dinosaurs, predating both Stegosaurus and Ankylosaurus.", roar:"low, contented grumble" },
+  { name:"Gasosaurus", diet:"Carnivore", movement:"Bipedal", habitat:"Land", size:"Medium", period:"Jurassic", region:"Asia", fact:"Gasosaurus is named after the gas company that discovered it during excavation in China.", roar:"sharp, hissing bark" },
+  { name:"Irritator", diet:"Carnivore", movement:"Bipedal", habitat:"Land", size:"Large", period:"Cretaceous", region:"South America", fact:"Irritator is named after the frustration scientists felt when its fossil was altered by dealers.", roar:"long, drawn-out hiss" },
+  { name:"Zuniceratops", diet:"Herbivore", movement:"Quadrupedal", habitat:"Land", size:"Medium", period:"Cretaceous", region:"North America", fact:"Zuniceratops is the earliest known horned ceratopsid dinosaur found in North America.", roar:"nasal, snorting blow" },
+  { name:"Haplocanthosaurus", diet:"Herbivore", movement:"Quadrupedal", habitat:"Land", size:"Large", period:"Jurassic", region:"North America", fact:"Haplocanthosaurus is one of the most primitive sauropods found in North America.", roar:"ultra-deep subsonic pulse" },
+  { name:"Minmi", diet:"Herbivore", movement:"Quadrupedal", habitat:"Land", size:"Small", period:"Cretaceous", region:"Australia", fact:"Minmi is the most complete ankylosaur skeleton ever found in Australia.", roar:"short, clucking grunt" },
+  { name:"Muttaburrasaurus", diet:"Herbivore", movement:"Bipedal", habitat:"Land", size:"Large", period:"Cretaceous", region:"Australia", fact:"Muttaburrasaurus had a hollow bony bump on its snout, possibly to amplify calls.", roar:"nasal, booming honk" },
+  { name:"Leaellynasaura", diet:"Herbivore", movement:"Bipedal", habitat:"Land", size:"Small", period:"Cretaceous", region:"Australia", fact:"Leaellynasaura survived polar winters in ancient Australia and had enormous eyes.", roar:"soft, high-pitched trill" },
+  { name:"Neovenator", diet:"Carnivore", movement:"Bipedal", habitat:"Land", size:"Large", period:"Cretaceous", region:"Europe", fact:"Neovenator is one of the largest meat-eating dinosaurs ever found in Europe.", roar:"raspy, predatory screech" },
+  { name:"Hypsilophodon", diet:"Herbivore", movement:"Bipedal", habitat:"Land", size:"Small", period:"Cretaceous", region:"Europe", fact:"Hypsilophodon was an agile, fast runner that lived in herds for protection.", roar:"quick, chirping bark" },
+];
+
+// ============================================================
+// GAME STATE
+// ============================================================
+const ATTRS = ['diet','movement','habitat','size','period','region'];
+const ATTR_ICONS = { diet:'🥩', movement:'🦵', habitat:'🌍', size:'📏', period:'⏳', region:'📍' };
+const SIZE_ORDER = ['Small','Medium','Large'];
+const PERIOD_ORDER = ['Triassic','Jurassic','Cretaceous'];
+
+let state = {
+  mode: 'daily',
+  target: null,
+  guesses: [],
+  maxGuesses: 7,
+  gameOver: false,
+  won: false,
+  stats: { played: 0, won: 0, streak: 0, lastDate: null },
+  dailyIndex: null,
+};
+
+function getDailyIndex() {
+  const epoch = new Date('2024-01-01');
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  return Math.floor((today - epoch) / 86400000) % DINOS.length;
+}
+
+function initGame() {
+  loadStats();
+  if (state.mode === 'daily') {
+    state.dailyIndex = getDailyIndex();
+    state.target = DINOS[state.dailyIndex];
+    // Check if already played today
+    const todayStr = new Date().toISOString().slice(0,10);
+    const saved = localStorage.getItem('dinodle_daily_' + todayStr);
+    if (saved) {
+      const savedState = JSON.parse(saved);
+      state.guesses = savedState.guesses;
+      state.gameOver = savedState.gameOver;
+      state.won = savedState.won;
+      renderAll();
+      if (state.gameOver) {
+        setTimeout(() => showResult(), 600);
+      }
+      return;
+    }
+  } else {
+    state.target = DINOS[Math.floor(Math.random() * DINOS.length)];
+    state.guesses = [];
+    state.gameOver = false;
+    state.won = false;
+  }
+  renderAll();
+}
+
+function setMode(m) {
+  state.mode = m;
+  document.getElementById('dailyTab').classList.toggle('active', m==='daily');
+  document.getElementById('freeTab').classList.toggle('active', m==='free');
+  state.guesses = [];
+  state.gameOver = false;
+  state.won = false;
+  initGame();
+}
+
+// ============================================================
+// ATTRIBUTE COMPARISON
+// ============================================================
+function compareAttr(attr, guessVal, targetVal) {
+  if (guessVal === targetVal) return 'green';
+  // Yellow logic
+  if (attr === 'size') {
+    const gi = SIZE_ORDER.indexOf(guessVal);
+    const ti = SIZE_ORDER.indexOf(targetVal);
+    if (Math.abs(gi - ti) === 1) return 'yellow';
+  }
+  if (attr === 'period') {
+    const gi = PERIOD_ORDER.indexOf(guessVal);
+    const ti = PERIOD_ORDER.indexOf(targetVal);
+    if (Math.abs(gi - ti) === 1) return 'yellow';
+  }
+  if (attr === 'habitat') {
+    // Land/Sea are somewhat related; Sea/Air not
+    const pairs = [['Land','Sea'],['Land','Air']];
+    for (const p of pairs) if (p.includes(guessVal) && p.includes(targetVal)) return 'yellow';
+  }
+  if (attr === 'diet') {
+    // Omnivore is close to both
+    if (guessVal === 'Omnivore' || targetVal === 'Omnivore') return 'yellow';
+  }
+  if (attr === 'movement') {
+    // Bipedal/Quadrupedal are related (both terrestrial)
+    if ((guessVal==='Bipedal'||guessVal==='Quadrupedal') && (targetVal==='Bipedal'||targetVal==='Quadrupedal')) return 'yellow';
+  }
+  return 'grey';
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function renderAll() {
+  renderGuesses();
+  renderEmptySlots();
+  renderProgress();
+  renderHints();
+  const inputArea = document.getElementById('inputArea');
+  inputArea.style.display = state.gameOver ? 'none' : 'block';
+  updateStats();
+}
+
+function renderGuesses() {
+  const container = document.getElementById('guessHistory');
+  container.innerHTML = '';
+  state.guesses.forEach((g, i) => {
+    const dino = DINOS.find(d => d.name.toLowerCase() === g.toLowerCase());
+    if (!dino) return;
+    const row = document.createElement('div');
+    row.className = 'guess-row';
+    row.style.animationDelay = (i * 0.05) + 's';
+
+    // Name cell
+    const nameCell = document.createElement('div');
+    nameCell.className = 'dino-name-cell';
+    nameCell.textContent = dino.name;
+    row.appendChild(nameCell);
+
+    // Attribute cells
+    ATTRS.forEach((attr, j) => {
+      const cell = document.createElement('div');
+      const result = compareAttr(attr, dino[attr], state.target[attr]);
+      cell.className = `attr-cell cell-${result}`;
+      cell.style.animationDelay = (j * 0.06 + 0.1) + 's';
+      const icon = result === 'green' ? '✅' : result === 'yellow' ? '🟡' : '❌';
+      cell.innerHTML = `<div class="cell-icon">${icon}</div><div class="cell-val">${dino[attr]}</div>`;
+      row.appendChild(cell);
+    });
+
+    container.appendChild(row);
+  });
+}
+
+function renderEmptySlots() {
+  const container = document.getElementById('emptySlots');
+  container.innerHTML = '';
+  const remaining = state.maxGuesses - state.guesses.length;
+  if (state.gameOver) return;
+  for (let i = 0; i < remaining; i++) {
+    const row = document.createElement('div');
+    row.className = 'empty-row';
+    for (let j = 0; j < 7; j++) {
+      const cell = document.createElement('div');
+      cell.className = 'empty-cell';
+      row.appendChild(cell);
+    }
+    container.appendChild(row);
+  }
+}
+
+function renderProgress() {
+  const used = state.guesses.length;
+  const pct = (used / state.maxGuesses) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('guessCount').textContent = `${used} / ${state.maxGuesses}`;
+  const rem = state.maxGuesses - used;
+  document.getElementById('attemptsLeft').textContent = state.gameOver
+    ? (state.won ? '🎉 You won!' : '😢 No attempts left')
+    : `${rem} attempt${rem === 1 ? '' : 's'} remaining`;
+}
+
+function renderHints() {
+  const used = state.guesses.length;
+  // Roar hint after 5 wrong guesses
+  const roarHint = document.getElementById('roarHint');
+  if (used >= 5 && !state.won) {
+    roarHint.classList.add('show');
+    document.getElementById('roarDesc').textContent = state.target.roar;
+  } else {
+    roarHint.classList.remove('show');
+  }
+  // Silhouette hint after 7 (all used and lost)
+  // Shown in modal
+}
+
+// ============================================================
+// SUBMIT GUESS
+// ============================================================
+function submitGuess() {
+  if (state.gameOver) return;
+  const input = document.getElementById('dinoInput');
+  const val = input.value.trim();
+  if (!val) return;
+
+  const dino = DINOS.find(d => d.name.toLowerCase() === val.toLowerCase());
+  if (!dino) {
+    showStatus('Unknown dinosaur! Try one from the list.', 'error');
+    shakeInput();
+    return;
+  }
+  if (state.guesses.some(g => g.toLowerCase() === dino.name.toLowerCase())) {
+    showStatus('Already guessed that one!', 'error');
+    shakeInput();
+    return;
+  }
+
+  hideStatus();
+  state.guesses.push(dino.name);
+  input.value = '';
+  document.getElementById('autocompleteList').style.display = 'none';
+
+  if (dino.name.toLowerCase() === state.target.name.toLowerCase()) {
+    state.won = true;
+    state.gameOver = true;
+    playSound('win');
+    saveDailyState();
+    updateStatsOnFinish(true);
+    renderAll();
+    setTimeout(() => showResult(), 800);
+  } else if (state.guesses.length >= state.maxGuesses) {
+    state.gameOver = true;
+    playSound('fail');
+    saveDailyState();
+    updateStatsOnFinish(false);
+    renderAll();
+    setTimeout(() => showResult(), 800);
+  } else {
+    playSound('guess');
+    renderAll();
+  }
+}
+
+function shakeInput() {
+  const input = document.getElementById('dinoInput');
+  input.style.animation = 'none';
+  input.offsetHeight;
+  input.style.animation = 'shake 0.4s ease';
+  setTimeout(() => input.style.animation = '', 500);
+}
+
+// ============================================================
+// AUTOCOMPLETE
+// ============================================================
+document.getElementById('dinoInput').addEventListener('input', function() {
+  const val = this.value.toLowerCase().trim();
+  const list = document.getElementById('autocompleteList');
+  if (!val) { list.style.display = 'none'; return; }
+  const matches = DINOS.filter(d =>
+    d.name.toLowerCase().includes(val) &&
+    !state.guesses.some(g => g.toLowerCase() === d.name.toLowerCase())
+  ).slice(0, 8);
+  if (!matches.length) { list.style.display = 'none'; return; }
+  list.innerHTML = '';
+  matches.forEach(d => {
+    const item = document.createElement('div');
+    item.className = 'autocomplete-item';
+    item.innerHTML = `<div>${d.name}</div><div class="dino-hint">${d.period} · ${d.diet} · ${d.habitat}</div>`;
+    item.addEventListener('click', () => {
+      document.getElementById('dinoInput').value = d.name;
+      list.style.display = 'none';
+    });
+    list.appendChild(item);
+  });
+  list.style.display = 'block';
+});
+
+document.getElementById('dinoInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') submitGuess();
+  if (e.key === 'Escape') document.getElementById('autocompleteList').style.display = 'none';
+});
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.input-area')) {
+    document.getElementById('autocompleteList').style.display = 'none';
+  }
+});
+
+// ============================================================
+// STATUS MESSAGES
+// ============================================================
+function showStatus(msg, type) {
+  const el = document.getElementById('statusMsg');
+  el.textContent = msg;
+  el.className = `status-msg show ${type}`;
+}
+function hideStatus() {
+  document.getElementById('statusMsg').classList.remove('show');
+}
+
+// ============================================================
+// RESULT MODAL
+// ============================================================
+function showResult() {
+  const t = state.target;
+  const guessCount = state.guesses.length;
+
+  document.getElementById('modalEmoji').textContent = state.won ? '🎉' : '😢';
+  document.getElementById('modalTitle').textContent = state.won ? 'You got it!' : 'Better luck next time!';
+  document.getElementById('modalSubtitle').textContent = state.won
+    ? `Identified in ${guessCount} guess${guessCount===1?'':'es'}!`
+    : `The dinosaur was…`;
+  document.getElementById('modalDinoName').textContent = t.name;
+  document.getElementById('funFact').innerHTML = `🦕 <strong>Fun Fact:</strong> ${t.fact}`;
+
+  // Share grid
+  let grid = `🦕 Dinodle ${state.mode === 'daily' ? '#' + (getDailyIndex()+1) : '(Free Play)'}\n`;
+  grid += state.won ? `Got it in ${guessCount}/7!\n\n` : `X/7\n\n`;
+  state.guesses.forEach(gName => {
+    const d = DINOS.find(x => x.name.toLowerCase() === gName.toLowerCase());
+    let row = '';
+    ATTRS.forEach(attr => {
+      const r = compareAttr(attr, d[attr], t[attr]);
+      row += r === 'green' ? '🟩' : r === 'yellow' ? '🟨' : '⬜';
+    });
+    grid += row + '\n';
+  });
+  grid += '\nPlay at Dinodle!';
+  document.getElementById('shareGrid').textContent = grid;
+
+  // Play again button
+  const btn = document.getElementById('playAgainBtn');
+  if (state.mode === 'daily') {
+    btn.textContent = '🗓️ See Stats';
+    btn.onclick = () => document.getElementById('modalOverlay').classList.remove('show');
+  } else {
+    btn.textContent = '🎲 Play Again';
+    btn.onclick = () => {
+      document.getElementById('modalOverlay').classList.remove('show');
+      setMode('free');
+    };
+  }
+
+  document.getElementById('modalOverlay').classList.add('show');
+}
+
+function copyShare() {
+  const text = document.getElementById('shareGrid').textContent;
+  navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard! 📋')).catch(() => showToast('Copy failed'));
+}
+
+// ============================================================
+// STATS
+// ============================================================
+function loadStats() {
+  const s = localStorage.getItem('dinodle_stats');
+  if (s) state.stats = JSON.parse(s);
+}
+function saveStats() {
+  localStorage.setItem('dinodle_stats', JSON.stringify(state.stats));
+}
+function updateStatsOnFinish(won) {
+  if (state.mode !== 'daily') return; // Only track daily stats
+  state.stats.played++;
+  if (won) {
+    state.stats.won++;
+    const today = new Date().toISOString().slice(0,10);
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0,10);
+    if (state.stats.lastDate === yesterday) {
+      state.stats.streak++;
+    } else if (state.stats.lastDate !== today) {
+      state.stats.streak = 1;
+    }
+    state.stats.lastDate = today;
+  } else {
+    if (state.stats.lastDate !== new Date().toISOString().slice(0,10)) {
+      state.stats.streak = 0;
+    }
+  }
+  saveStats();
+  updateStats();
+}
+function updateStats() {
+  document.getElementById('statPlayed').textContent = state.stats.played;
+  document.getElementById('statWon').textContent = state.stats.won;
+  document.getElementById('statStreak').textContent = state.stats.streak;
+  document.getElementById('streakNum').textContent = state.stats.streak;
+}
+function saveDailyState() {
+  if (state.mode !== 'daily') return;
+  const todayStr = new Date().toISOString().slice(0,10);
+  localStorage.setItem('dinodle_daily_' + todayStr, JSON.stringify({
+    guesses: state.guesses,
+    gameOver: state.gameOver,
+    won: state.won,
+  }));
+}
+
+// ============================================================
+// SOUND EFFECTS (Web Audio API)
+// ============================================================
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playSound(type) {
+  try {
+    const ctx = getAudioCtx();
+    if (type === 'guess') {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.frequency.setValueAtTime(440, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(660, ctx.currentTime + 0.1);
+      gain.gain.setValueAtTime(0.15, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
+      osc.start(); osc.stop(ctx.currentTime + 0.2);
+    } else if (type === 'win') {
+      [523, 659, 784, 1047].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.frequency.value = freq;
+        const t = ctx.currentTime + i * 0.12;
+        gain.gain.setValueAtTime(0.18, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+        osc.start(t); osc.stop(t + 0.25);
+      });
+    } else if (type === 'fail') {
+      [330, 220, 165].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.type = 'sawtooth';
+        osc.frequency.value = freq;
+        const t = ctx.currentTime + i * 0.18;
+        gain.gain.setValueAtTime(0.12, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+        osc.start(t); osc.stop(t + 0.3);
+      });
+    }
+  } catch(e) {}
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ============================================================
+// HEADER BUTTONS
+// ============================================================
+document.getElementById('statsBtn').addEventListener('click', () => {
+  document.getElementById('statsCard').scrollIntoView({ behavior: 'smooth' });
+  showToast(`Played: ${state.stats.played} | Won: ${state.stats.won} | Streak: ${state.stats.streak}`);
+});
+document.getElementById('howBtn').addEventListener('click', () => {
+  document.getElementById('howModal').classList.add('show');
+});
+document.querySelector('#howModal').addEventListener('click', function(e) {
+  if (e.target === this) this.classList.remove('show');
+});
+document.querySelector('#modalOverlay').addEventListener('click', function(e) {
+  if (e.target === this) this.classList.remove('show');
+});
+
+// Shake animation
+const shakeStyle = document.createElement('style');
+shakeStyle.textContent = `
+  @keyframes shake {
+    0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)}
+  }
+`;
+document.head.appendChild(shakeStyle);
+
+// ============================================================
+// INIT
+// ============================================================
+initGame();
+
+// Show how-to on first visit
+if (!localStorage.getItem('dinodle_visited')) {
+  setTimeout(() => document.getElementById('howModal').classList.add('show'), 500);
+  localStorage.setItem('dinodle_visited', '1');
+}
+</script>
+</body>
+</html>
