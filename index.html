@@ -138,7 +138,7 @@
     margin-bottom: 6px;
   }
   .attr-label {
-    font-size: 0.62rem;
+    font-size: 0.52rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -334,6 +334,22 @@
     text-align: center; font-weight: 600;
   }
 
+  /* ATTEMPT DOTS */
+  .attempt-dots { display: flex; gap: 5px; justify-content: center; margin-top: 10px; }
+  .attempt-dot {
+    width: 28px; height: 5px; border-radius: 99px;
+    background: var(--border); transition: background 0.3s;
+  }
+  .attempt-dot.used { background: var(--accent); }
+  .attempt-dot.won  { background: var(--green); }
+
+  /* FOSSIL SEGMENT BAR */
+  .fossil-bar { display: flex; gap: 3px; align-items: flex-end; height: 20px; margin-bottom: 14px; }
+  .fossil-seg {
+    flex: 1; border-radius: 3px; min-height: 3px;
+    background: var(--border); transition: all 0.35s ease;
+  }
+
   /* WIN/LOSS MODAL */
   .modal-overlay {
     position: fixed; inset: 0;
@@ -429,6 +445,7 @@
   .stat-box {
     background: var(--grey-bg); border-radius: 10px;
     padding: 12px; text-align: center;
+    border: 1.5px solid var(--border);
   }
   .stat-num {
     font-family: 'Playfair Display', serif;
@@ -466,7 +483,7 @@
 
 <header>
   <div class="header-inner">
-    <div class="logo">🦕 <span>Dinodle</div>
+    <div class="logo">🦕 <span>Dino</span>dle</div>
     <div class="header-actions">
       <div class="streak-badge" id="streakBadge">🔥 <span id="streakNum">0</span></div>
       <button class="btn-icon" id="statsBtn">📊 Stats</button>
@@ -484,15 +501,18 @@
 
     <div id="statusMsg" class="status-msg"></div>
 
+    <!-- Fossil segment bar -->
+    <div class="fossil-bar" id="fossilBar"></div>
+
     <!-- Attribute Headers -->
     <div class="attr-header">
       <div class="attr-label">Dinosaur</div>
-      <div class="attr-label">🥩 </div>
-      <div class="attr-label">🦵 </div>
-      <div class="attr-label">🌍 </div>
-      <div class="attr-label">📏 </div>
-      <div class="attr-label">⏳ </div>
-      <div class="attr-label">📍 </div>
+      <div class="attr-label">🥩 Diet</div>
+      <div class="attr-label">🦵 Movement</div>
+      <div class="attr-label">🌍 Habitat</div>
+      <div class="attr-label">📏 Size</div>
+      <div class="attr-label">⏳ Period</div>
+      <div class="attr-label">📍 Region</div>
     </div>
 
     <!-- Guess History -->
@@ -536,6 +556,7 @@
         </div>
       </div>
       <div class="attempts-left" id="attemptsLeft">7 attempts remaining</div>
+      <div class="attempt-dots" id="attemptDots"></div>
     </div>
 
     <!-- Legend -->
@@ -854,6 +875,34 @@ function renderProgress() {
   document.getElementById('attemptsLeft').textContent = state.gameOver
     ? (state.won ? '🎉 You won!' : '😢 No attempts left')
     : `${rem} attempt${rem === 1 ? '' : 's'} remaining`;
+
+  // Attempt dots
+  const dotsEl = document.getElementById('attemptDots');
+  dotsEl.innerHTML = '';
+  for (let i = 0; i < state.maxGuesses; i++) {
+    const d = document.createElement('div');
+    d.className = 'attempt-dot';
+    if (i < used) d.classList.add(state.won && i === used - 1 ? 'won' : 'used');
+    dotsEl.appendChild(d);
+  }
+
+  // Fossil segment bar
+  const bar = document.getElementById('fossilBar');
+  bar.innerHTML = '';
+  const total = 14;
+  const lit = Math.round((used / state.maxGuesses) * total);
+  for (let i = 0; i < total; i++) {
+    const seg = document.createElement('div');
+    seg.className = 'fossil-seg';
+    const h = 4 + (i / total) * 15;
+    seg.style.height = h + 'px';
+    if (i < lit) {
+      const hue = state.won ? 120 : (35 - i * 2);
+      seg.style.background = `hsl(${hue}, 70%, 48%)`;
+      seg.style.boxShadow  = `0 0 4px hsl(${hue}, 70%, 55%)`;
+    }
+    bar.appendChild(seg);
+  }
 }
 
 function renderHints() {
